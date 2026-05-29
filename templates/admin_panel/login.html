@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin - FutsalPro</title>
+    {% load static %}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root { --lime: #c6ff00; --lime-dark: #aadc00; --dark: #080d08; --dark-2: #0d120d; --text-light: #eef2ee; --text-mid: #8a9e8a; --text-dim: #4a644a; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--dark);
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(46,125,50,0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(198,255,0,0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .login-card {
+            background: rgba(13,20,13,0.85); backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.06); border-radius: 20px;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+            padding: 48px 44px; width: 100%; max-width: 420px;
+            position: relative; z-index: 1;
+            animation: slide-up 0.4s ease;
+        }
+        @keyframes slide-up { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+        .login-logo { text-align: center; margin-bottom: 36px; }
+        .logo-icon {
+            width: 64px; height: 64px; background: rgba(198,255,0,0.1); border: 1px solid rgba(198,255,0,0.2);
+            border-radius: 16px; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; color: var(--lime); margin-bottom: 16px;
+        }
+        .login-logo h1 { font-size: 1.4rem; font-weight: 900; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; }
+        .login-logo h1 span { color: var(--lime); }
+        .login-logo p { font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-weight: 600; font-size: 0.7rem; color: var(--text-mid); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 1px; }
+        .input-wrap { position: relative; }
+        .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-dim); font-size: 0.82rem; }
+        .form-control {
+            width: 100%; padding: 11px 14px 11px 40px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.07); background: rgba(255,255,255,0.03);
+            font-family: 'Poppins', sans-serif; font-size: 0.88rem; color: var(--text-light);
+            transition: all 0.2s; outline: none;
+        }
+        .form-control:focus { border-color: rgba(198,255,0,0.35); background: rgba(198,255,0,0.03); box-shadow: 0 0 0 3px rgba(198,255,0,0.07); }
+        .btn-login {
+            width: 100%; padding: 12px; background: var(--lime); color: var(--dark);
+            border: none; border-radius: 10px; font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem; font-weight: 800; cursor: pointer; transition: all 0.2s;
+            margin-top: 8px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .btn-login:hover { background: var(--lime-dark); transform: translateY(-1px); }
+        .alert-error {
+            background: rgba(244,67,54,0.08); border: 1px solid rgba(244,67,54,0.18);
+            color: #e57373; padding: 11px 14px; border-radius: 10px;
+            font-size: 0.82rem; margin-bottom: 18px; display: flex; align-items: center; gap: 8px;
+        }
+        .back-link { display: block; text-align: center; margin-top: 20px; color: var(--text-dim); text-decoration: none; font-size: 0.78rem; font-weight: 500; transition: color 0.2s; }
+        .back-link:hover { color: var(--lime); }
+        .errorlist { list-style: none; margin-top: 5px; }
+        .errorlist li { color: #e57373; font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <h1>Futsal<span>Pro</span></h1>
+            <p>Admin Panel</p>
+        </div>
+        {% if messages %}
+        {% for msg in messages %}
+        <div class="alert-error"><i class="fa-solid fa-circle-exclamation"></i> {{ msg }}</div>
+        {% endfor %}
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Username</label>
+                <div class="input-wrap">
+                    <i class="fa-solid fa-user input-icon"></i>
+                    {{ form.username }}
+                </div>
+                {{ form.username.errors }}
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <div class="input-wrap">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    {{ form.password }}
+                </div>
+                {{ form.password.errors }}
+            </div>
+            <button type="submit" class="btn-login">
+                <i class="fa-solid fa-right-to-bracket"></i> Masuk
+            </button>
+        </form>
+        <a href="/" class="back-link"><i class="fa-solid fa-arrow-left"></i> Kembali ke Website</a>
+    </div>
+</body>
+</html>

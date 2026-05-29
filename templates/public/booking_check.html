@@ -1,0 +1,84 @@
+{% extends 'public/base.html' %}
+{% block title %}Cek Booking - FutsalPro{% endblock %}
+{% block extra_head %}
+<style>
+    .check-wrapper { padding:60px 0 80px; display:flex; flex-direction:column; align-items:center; }
+    .check-form { max-width:480px; width:100%; padding:36px; text-align:center; border:1px solid var(--glass-border-soft); }
+    .check-form h2 { font-size:1.6rem; font-weight:800; margin-bottom:8px; letter-spacing:-0.3px; }
+    .search-wrap { position:relative; margin:24px 0 16px; }
+    .search-icon { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--text-dim); font-size:0.85rem; }
+    .search-input {
+        width:100%; padding:12px 16px 12px 44px; border-radius:10px;
+        border:1px solid rgba(255,255,255,0.07); background:rgba(255,255,255,0.03);
+        font-family:'Poppins',sans-serif; font-size:0.9rem; color:var(--text-light);
+        outline:none; transition:all 0.2s;
+    }
+    .search-input:focus { border-color:rgba(198,255,0,0.35); background:rgba(198,255,0,0.03); box-shadow:0 0 0 3px rgba(198,255,0,0.07); }
+    .result-card { max-width:480px; width:100%; padding:32px; margin-top:24px; border:1px solid var(--glass-border-soft); }
+    .result-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; }
+    .result-code { font-size:1.6rem; font-weight:900; color:var(--lime); letter-spacing:1px; }
+    .status-badge { padding:6px 14px; border-radius:8px; font-weight:700; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; }
+    .status-pending { background:rgba(255,193,7,0.1); color:#ffd54f; }
+    .status-confirmed { background:rgba(198,255,0,0.08); color:var(--lime); }
+    .status-cancelled { background:rgba(244,67,54,0.08); color:#e57373; }
+    .status-completed { background:rgba(33,150,243,0.1); color:#64b5f6; }
+    .result-row { display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.88rem; }
+    .result-row .key { color:var(--text-mid); }
+    .result-row .val { font-weight:600; }
+    .review-btn-wrap { margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.04); }
+    .reviewed-note { margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.04); text-align:center; color:var(--text-dim); font-size:0.82rem; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="check-wrapper">
+        <div class="check-form glass">
+            <i class="fa-solid fa-magnifying-glass" style="font-size:2rem; color:var(--lime); margin-bottom:16px; display:block;"></i>
+            <h2>Cek Status Booking</h2>
+            <p style="color:var(--text-mid); font-size:0.82rem; margin-bottom:0;">Masukkan kode booking kamu (contoh: BK-0001)</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="search-wrap">
+                    <i class="fa-solid fa-ticket search-icon"></i>
+                    <input type="text" name="code" class="search-input" placeholder="Masukkan kode booking..." value="{{ request.POST.code }}">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+                    <i class="fa-solid fa-magnifying-glass"></i> Cari Booking
+                </button>
+            </form>
+        </div>
+
+        {% if booking %}
+        <div class="result-card glass">
+            <div class="result-header">
+                <div class="result-code">BK-{{ booking.pk|stringformat:"04d" }}</div>
+                <span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+            </div>
+            <div class="result-row"><span class="key">Nama Pemesan</span><span class="val">{{ booking.customer_name }}</span></div>
+            <div class="result-row"><span class="key">Lapangan</span><span class="val">{{ booking.field.name }}</span></div>
+            <div class="result-row"><span class="key">Tanggal</span><span class="val">{{ booking.booking_date|date:"D, d F Y" }}</span></div>
+            <div class="result-row"><span class="key">Jam</span><span class="val">{{ booking.start_time|time:"H:i" }} - {{ booking.end_time|time:"H:i" }}</span></div>
+            <div class="result-row"><span class="key">No. Telepon</span><span class="val">{{ booking.customer_phone }}</span></div>
+            <div class="result-row" style="border-bottom:none;">
+                <span class="key" style="font-weight:600;">Total Pembayaran</span>
+                <span class="val" style="font-size:1.1rem; color:var(--lime);">Rp {{ booking.total_price|floatformat:0 }}</span>
+            </div>
+
+            {% if booking.status == 'completed' and not booking.has_reviewed %}
+            <div class="review-btn-wrap">
+                <a href="{% url 'testimonial_create' %}?code=BK-{{ booking.pk|stringformat:'04d' }}"
+                   class="btn btn-outline" style="width:100%; justify-content:center;">
+                    <i class="fa-solid fa-star"></i> Tulis Ulasan untuk Booking Ini
+                </a>
+            </div>
+            {% elif booking.has_reviewed %}
+            <div class="reviewed-note">
+                <i class="fa-solid fa-circle-check" style="color:var(--lime); margin-right:6px;"></i>
+                Kamu sudah menulis ulasan untuk booking ini.
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

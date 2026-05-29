@@ -1,0 +1,42 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Review Testimoni{% endblock %}
+{% block page_title %}Review Testimoni{% endblock %}
+{% block nav_testimonial %}active{% endblock %}
+{% block content %}
+<div style="max-width:600px;">
+    <div style="margin-bottom:18px;"><a href="{% url 'admin_testimonial_list' %}" style="color:var(--text-mid);text-decoration:none;font-size:0.82rem;display:inline-flex;align-items:center;gap:6px;font-weight:500;"><i class="fa-solid fa-arrow-left"></i> Kembali</a></div>
+    <div class="glass" style="padding:32px;">
+        <h3 style="font-size:1.1rem;font-weight:800;margin-bottom:24px;">Review Ulasan Pelanggan</h3>
+
+        <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:20px;margin-bottom:24px;">
+            <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:14px;">Detail Ulasan</div>
+            <div style="display:grid;gap:12px;font-size:0.85rem;">
+                <div><span style="color:var(--text-dim);font-size:0.75rem;display:block;margin-bottom:3px;">Nama</span><strong>{{ testimonial.customer_name }}</strong></div>
+                <div>
+                    <span style="color:var(--text-dim);font-size:0.75rem;display:block;margin-bottom:3px;">Rating</span>
+                    <span style="color:var(--gold);font-size:1.2rem;letter-spacing:2px;">
+                        {% for i in "12345" %}{% if forloop.counter <= testimonial.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}
+                    </span>
+                    <span style="color:var(--text-dim);font-size:0.8rem;margin-left:6px;">{{ testimonial.rating }}/5</span>
+                </div>
+                <div><span style="color:var(--text-dim);font-size:0.75rem;display:block;margin-bottom:3px;">Ulasan</span><em style="color:var(--text-mid);line-height:1.7;">"{{ testimonial.content }}"</em></div>
+                <div><span style="color:var(--text-dim);font-size:0.75rem;display:block;margin-bottom:3px;">Dikirim</span><strong>{{ testimonial.created_at|date:"d M Y, H:i" }}</strong></div>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group" style="display:flex;align-items:center;gap:12px;padding:14px 18px;background:rgba(198,255,0,0.04);border:1px solid rgba(198,255,0,0.1);border-radius:10px;">
+                {{ form.is_active }}
+                <label for="{{ form.is_active.id_for_label }}" style="margin-bottom:0;cursor:pointer;font-weight:600;font-size:0.85rem;color:var(--text-light);text-transform:none;letter-spacing:0;">
+                    Tampilkan ulasan ini di halaman publik
+                </label>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:20px;">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+                <a href="{% url 'admin_testimonial_list' %}" class="btn btn-outline">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

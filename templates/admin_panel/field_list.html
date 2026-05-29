@@ -1,0 +1,55 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Kelola Lapangan{% endblock %}
+{% block page_title %}Kelola Lapangan{% endblock %}
+{% block nav_field %}active{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Daftar Lapangan</h2>
+    <a href="{% url 'admin_field_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Tambah Lapangan</a>
+</div>
+<div class="glass" style="padding:20px;">
+    <form method="get" class="search-bar">
+        <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" name="q" value="{{ q }}" class="search-input" placeholder="Cari lapangan...">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+        {% if q %}<a href="{% url 'admin_field_list' %}" class="btn btn-outline btn-sm">Reset</a>{% endif %}
+    </form>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>#</th><th>Foto</th><th>Nama Lapangan</th><th>Harga / Jam</th><th>Kapasitas</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody>
+                {% for field in fields %}
+                <tr>
+                    <td style="color:var(--text-dim);">{{ forloop.counter }}</td>
+                    <td>
+                        {% if field.image %}
+                        <img src="{{ field.image.url }}" alt="{{ field.name }}" style="width:50px;height:38px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
+                        {% else %}
+                        <div style="width:50px;height:38px;background:rgba(198,255,0,0.06);border:1px solid rgba(198,255,0,0.12);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--lime);font-size:0.9rem;"><i class="fa-solid fa-futbol"></i></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ field.name }}</strong>
+                        {% if field.description %}<div style="font-size:0.75rem;color:var(--text-dim);margin-top:2px;">{{ field.description|truncatechars:45 }}</div>{% endif %}
+                    </td>
+                    <td style="font-weight:700; color:var(--lime);">Rp {{ field.price_per_hour|floatformat:0 }}</td>
+                    <td style="color:var(--text-mid);">{{ field.capacity }} orang</td>
+                    <td><span class="badge badge-{{ field.status }}">{{ field.get_status_display }}</span></td>
+                    <td>
+                        <div style="display:flex;gap:6px;">
+                            <a href="{% url 'admin_field_edit' field.pk %}" class="btn btn-edit btn-sm"><i class="fa-solid fa-pen"></i> Edit</a>
+                            <a href="{% url 'admin_field_delete' field.pk %}" class="btn btn-delete btn-sm"><i class="fa-solid fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-dim);">Belum ada lapangan. <a href="{% url 'admin_field_create' %}" style="color:var(--lime);">Tambah sekarang</a></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Kelola Galeri{% endblock %}
+{% block page_title %}Kelola Galeri{% endblock %}
+{% block nav_gallery %}active{% endblock %}
+{% block extra_head %}
+<style>
+    .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; }
+    .gallery-item { border-radius:12px; overflow:hidden; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); transition:transform 0.2s,border-color 0.2s; }
+    .gallery-item:hover { transform:translateY(-3px); border-color:rgba(198,255,0,0.2); }
+    .gallery-thumb { height:130px; background:linear-gradient(135deg,#0d1f0d,#1a2e1a); display:flex;align-items:center;justify-content:center;color:var(--lime);font-size:1.5rem;overflow:hidden; }
+    .gallery-thumb img { width:100%;height:100%;object-fit:cover; }
+    .gallery-info { padding:12px; }
+    .gallery-title { font-weight:600;font-size:0.8rem;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-light); }
+    .gallery-actions { display:flex;gap:6px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Galeri Foto</h2>
+    <a href="{% url 'admin_gallery_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Tambah Foto</a>
+</div>
+<div class="glass" style="padding:24px;">
+    {% if gallery %}
+    <div class="gallery-grid">
+        {% for item in gallery %}
+        <div class="gallery-item">
+            <div class="gallery-thumb">
+                {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title }}">
+                {% else %}<i class="fa-solid fa-image"></i>{% endif %}
+            </div>
+            <div class="gallery-info">
+                <div class="gallery-title" title="{{ item.title }}">{{ item.title }}</div>
+                <div style="margin-bottom:8px;">
+                    {% if item.is_active %}<span class="badge badge-confirmed">Aktif</span>
+                    {% else %}<span class="badge badge-cancelled">Nonaktif</span>{% endif %}
+                </div>
+                <div class="gallery-actions">
+                    <a href="{% url 'admin_gallery_edit' item.pk %}" class="btn btn-edit btn-sm" style="flex:1;justify-content:center;"><i class="fa-solid fa-pen"></i></a>
+                    <a href="{% url 'admin_gallery_delete' item.pk %}" class="btn btn-delete btn-sm" style="flex:1;justify-content:center;"><i class="fa-solid fa-trash"></i></a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:60px 0;color:var(--text-dim);">
+        <i class="fa-solid fa-images" style="font-size:2.5rem;margin-bottom:16px;display:block;"></i>
+        <h4 style="font-weight:700;margin-bottom:8px;color:var(--text-mid);">Belum ada foto galeri</h4>
+        <p style="font-size:0.85rem;margin-bottom:20px;">Tambahkan foto untuk ditampilkan di halaman publik.</p>
+        <a href="{% url 'admin_gallery_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Tambah Foto Pertama</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

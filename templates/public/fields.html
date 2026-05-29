@@ -1,0 +1,100 @@
+{% extends 'public/base.html' %}
+{% block title %}Lapangan - FutsalPro{% endblock %}
+{% block extra_head %}
+<style>
+    .page-hero {
+        padding: 60px 0 48px;
+        border-bottom: 1px solid var(--glass-border-soft);
+    }
+    .fields-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px,1fr));
+        gap: 20px;
+        padding: 48px 0 80px;
+    }
+    .field-card { overflow:hidden; transition:transform 0.25s, border-color 0.25s; border:1px solid var(--glass-border-soft); }
+    .field-card:hover { transform:translateY(-4px); border-color:rgba(198,255,0,0.2); }
+    .field-thumb {
+        height: 200px;
+        background: linear-gradient(135deg, #0d1f0d, #1a2e1a);
+        display:flex; align-items:center; justify-content:center;
+        overflow:hidden; position:relative;
+    }
+    .field-thumb img { width:100%; height:100%; object-fit:cover; }
+    .field-thumb-placeholder {
+        width:64px; height:64px;
+        background:rgba(198,255,0,0.06); border:1px solid rgba(198,255,0,0.15);
+        border-radius:16px; display:flex; align-items:center; justify-content:center;
+        font-size:1.6rem; color:var(--lime);
+    }
+    .field-body { padding: 22px; }
+    .field-name { font-size:1.05rem; font-weight:700; margin-bottom:6px; }
+    .field-price { color:var(--lime); font-weight:700; font-size:1rem; margin-bottom:12px; }
+    .badge-available {
+        background:rgba(198,255,0,0.08); border:1px solid rgba(198,255,0,0.15);
+        color:var(--lime); padding:4px 12px; border-radius:6px;
+        font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;
+        display:inline-block; margin-bottom:12px;
+    }
+    .badge-maintenance {
+        background:rgba(255,152,0,0.08); border:1px solid rgba(255,152,0,0.2);
+        color:#ffb74d; padding:4px 12px; border-radius:6px;
+        font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;
+        display:inline-block; margin-bottom:12px;
+    }
+    .meta-tag {
+        background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07);
+        color:var(--text-mid); padding:4px 12px; border-radius:6px; font-size:0.75rem;
+    }
+    .btn-row { display:flex; gap:10px; margin-top:16px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-hero">
+        <div class="section-label"><i class="fa-solid fa-table-cells"></i> Lapangan</div>
+        <h1 class="section-title">Semua Lapangan</h1>
+        <p style="color:var(--text-mid); font-size:0.9rem;">Pilih lapangan terbaik untuk tim kamu — semua tersedia untuk booking hari ini.</p>
+    </div>
+
+    {% if fields %}
+    <div class="fields-grid">
+        {% for field in fields %}
+        <div class="field-card glass">
+            <div class="field-thumb">
+                {% if field.image %}
+                <img src="{{ field.image.url }}" alt="{{ field.name }}">
+                {% else %}
+                <div class="field-thumb-placeholder"><i class="fa-solid fa-futbol"></i></div>
+                {% endif %}
+            </div>
+            <div class="field-body">
+                <h3 class="field-name">{{ field.name }}</h3>
+                {% if field.status == 'available' %}
+                <div class="badge-available">Tersedia</div>
+                {% else %}
+                <div class="badge-maintenance">Maintenance</div>
+                {% endif %}
+                <div class="field-price">Rp {{ field.price_per_hour|floatformat:0 }} <span style="color:var(--text-dim); font-weight:400; font-size:0.8rem;">/ jam</span></div>
+                <span class="meta-tag"><i class="fa-solid fa-users"></i> {{ field.capacity }} orang</span>
+                <p style="color:var(--text-mid); font-size:0.82rem; margin-top:12px; margin-bottom:0; line-height:1.6;">{{ field.description|truncatechars:90 }}</p>
+                <div class="btn-row">
+                    <a href="{% url 'field_detail' field.pk %}" class="btn btn-ghost" style="flex:1; justify-content:center; padding:9px 14px;">Detail</a>
+                    {% if field.status == 'available' %}
+                    <a href="{% url 'booking_create' %}?field={{ field.pk }}" class="btn btn-primary" style="flex:2; justify-content:center; padding:9px 14px;">Booking</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:100px 0; color:var(--text-mid);">
+        <i class="fa-solid fa-futbol" style="font-size:3rem; color:var(--text-dim); margin-bottom:20px; display:block;"></i>
+        <h3 style="font-weight:700; margin-bottom:8px;">Belum ada lapangan tersedia</h3>
+        <p style="font-size:0.88rem;">Silakan cek kembali nanti.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

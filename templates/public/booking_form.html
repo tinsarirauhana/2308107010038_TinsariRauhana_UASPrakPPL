@@ -1,0 +1,113 @@
+{% extends 'public/base.html' %}
+{% block title %}Booking Lapangan - FutsalPro{% endblock %}
+{% block extra_head %}
+<style>
+    .booking-wrapper { padding: 48px 0 80px; }
+    .booking-grid { display:grid; grid-template-columns:1fr 1.6fr; gap:40px; align-items:start; }
+    .booking-info { padding:32px; }
+    .booking-info h2 { font-size:1.4rem; font-weight:800; margin-bottom:10px; letter-spacing:-0.3px; }
+    .booking-info p { color:var(--text-mid); font-size:0.85rem; line-height:1.7; margin-bottom:28px; }
+    .info-item { display:flex; align-items:flex-start; gap:14px; padding:14px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+    .info-item:last-child { border-bottom:none; }
+    .info-icon {
+        width:38px; height:38px; background:rgba(198,255,0,0.08); border:1px solid rgba(198,255,0,0.15);
+        border-radius:10px; display:flex; align-items:center; justify-content:center;
+        color:var(--lime); font-size:0.85rem; flex-shrink:0;
+    }
+    .info-item strong { font-size:0.88rem; font-weight:600; display:block; margin-bottom:3px; }
+    .info-item span { font-size:0.8rem; color:var(--text-mid); }
+    .booking-form-card { padding:36px; }
+    .booking-form-card h2 { font-size:1.4rem; font-weight:800; margin-bottom:28px; letter-spacing:-0.3px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:768px){ .booking-grid,.form-row{grid-template-columns:1fr;} }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="booking-wrapper">
+        <div class="booking-grid">
+            <div class="booking-info glass">
+                <h2>Booking Lapangan</h2>
+                <p>Isi formulir dengan data yang benar. Kode booking akan dikirimkan setelah konfirmasi.</p>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fa-solid fa-clock"></i></div>
+                    <div><strong>Jam Operasional</strong><span>Senin - Minggu, 06.00 - 23.00 WIB</span></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                    <div><strong>Pembayaran</strong><span>Bayar di tempat saat tiba di lapangan</span></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fa-solid fa-rotate-left"></i></div>
+                    <div><strong>Pembatalan</strong><span>Hubungi kami minimal 2 jam sebelum jadwal</span></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                    <div><strong>Butuh Bantuan?</strong><span>0811-2345-6789 (WhatsApp)</span></div>
+                </div>
+            </div>
+
+            <div class="booking-form-card glass">
+                <h2>Formulir Booking</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-error">
+                        {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>{{ form.customer_name.label }}</label>
+                            {{ form.customer_name }}
+                            {{ form.customer_name.errors }}
+                        </div>
+                        <div class="form-group">
+                            <label>{{ form.customer_phone.label }}</label>
+                            {{ form.customer_phone }}
+                            {{ form.customer_phone.errors }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>{{ form.customer_email.label }}</label>
+                        {{ form.customer_email }}
+                        {{ form.customer_email.errors }}
+                    </div>
+                    <div class="form-group">
+                        <label>{{ form.field.label }}</label>
+                        {{ form.field }}
+                        {{ form.field.errors }}
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>{{ form.booking_date.label }}</label>
+                            {{ form.booking_date }}
+                            {{ form.booking_date.errors }}
+                        </div>
+                        <div class="form-group"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>{{ form.start_time.label }}</label>
+                            {{ form.start_time }}
+                            {{ form.start_time.errors }}
+                        </div>
+                        <div class="form-group">
+                            <label>{{ form.end_time.label }}</label>
+                            {{ form.end_time }}
+                            {{ form.end_time.errors }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>{{ form.notes.label }}</label>
+                        {{ form.notes }}
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:13px; font-size:0.92rem;">
+                        <i class="fa-solid fa-calendar-check"></i> Konfirmasi Booking
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

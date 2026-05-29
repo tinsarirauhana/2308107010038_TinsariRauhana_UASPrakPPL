@@ -1,0 +1,51 @@
+{% extends 'admin_panel/base.html' %}
+{% block title %}Kelola Testimoni{% endblock %}
+{% block page_title %}Kelola Testimoni{% endblock %}
+{% block nav_testimonial %}active{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Daftar Testimoni</h2>
+    <div style="font-size:0.78rem;color:var(--text-dim);background:rgba(198,255,0,0.05);border:1px solid rgba(198,255,0,0.1);padding:8px 14px;border-radius:8px;">
+        <i class="fa-solid fa-circle-info" style="color:var(--lime);margin-right:6px;"></i>
+        Ulasan dikirim langsung oleh pelanggan. Aktifkan untuk tampil di website.
+    </div>
+</div>
+<div class="glass" style="padding:20px;">
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>#</th><th>Nama</th><th>Isi Ulasan</th><th>Rating</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+            <tbody>
+                {% for t in testimonials %}
+                <tr>
+                    <td style="color:var(--text-dim);">{{ forloop.counter }}</td>
+                    <td><strong style="font-size:0.85rem;">{{ t.customer_name }}</strong></td>
+                    <td style="max-width:260px;color:var(--text-mid);font-size:0.82rem;font-style:italic;">"{{ t.content|truncatechars:80 }}"</td>
+                    <td>
+                        <span style="color:var(--gold);letter-spacing:2px;font-size:0.85rem;">
+                            {% for i in "12345" %}{% if forloop.counter <= t.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}
+                        </span>
+                        <span style="font-size:0.72rem;color:var(--text-dim);margin-left:4px;">{{ t.rating }}/5</span>
+                    </td>
+                    <td>
+                        {% if t.is_active %}
+                        <span class="badge badge-confirmed">Aktif</span>
+                        {% else %}
+                        <span class="badge badge-cancelled">Nonaktif</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size:0.78rem;color:var(--text-dim);">{{ t.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <div style="display:flex;gap:6px;">
+                            <a href="{% url 'admin_testimonial_edit' t.pk %}" class="btn btn-edit btn-sm"><i class="fa-solid fa-pen"></i> Review</a>
+                            <a href="{% url 'admin_testimonial_delete' t.pk %}" class="btn btn-delete btn-sm"><i class="fa-solid fa-trash"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-dim);">Belum ada ulasan masuk dari pelanggan.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'public/base.html' %}
+{% block title %}Booking Berhasil - FutsalPro{% endblock %}
+{% block extra_head %}
+<style>
+    .success-wrapper { min-height:80vh; display:flex; align-items:center; justify-content:center; padding:60px 0; }
+    .success-card { max-width:520px; width:100%; padding:48px 40px; text-align:center; border:1px solid var(--glass-border-soft); }
+    .success-icon {
+        width:80px; height:80px;
+        background:rgba(198,255,0,0.1); border:1px solid rgba(198,255,0,0.25);
+        border-radius:20px; display:flex; align-items:center; justify-content:center;
+        margin:0 auto 28px; font-size:2rem; color:var(--lime);
+        animation: pop 0.4s ease;
+    }
+    @keyframes pop { 0%{transform:scale(0.5);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+    .success-title { font-size:1.8rem; font-weight:800; margin-bottom:8px; letter-spacing:-0.5px; }
+    .booking-code {
+        background:rgba(198,255,0,0.05); border:1px dashed rgba(198,255,0,0.3);
+        border-radius:14px; padding:24px; margin:28px 0;
+    }
+    .code-label { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-dim); margin-bottom:8px; }
+    .code-value { font-size:2.4rem; font-weight:900; color:var(--lime); letter-spacing:2px; }
+    .detail-rows { text-align:left; margin:24px 0; }
+    .detail-row { display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.88rem; }
+    .detail-row:last-child { border-bottom:none; }
+    .detail-row .key { color:var(--text-mid); }
+    .detail-row .val { font-weight:600; }
+    .total-row {
+        background:rgba(198,255,0,0.05); border:1px solid rgba(198,255,0,0.15);
+        border-radius:12px; padding:16px 20px; margin-top:12px;
+        display:flex; justify-content:space-between; align-items:center;
+    }
+    .total-row .key { font-weight:600; font-size:0.88rem; }
+    .total-row .val { font-size:1.3rem; font-weight:800; color:var(--lime); }
+    .btn-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:28px; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="success-wrapper">
+        <div class="success-card glass">
+            <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+            <h2 class="success-title">Booking Berhasil!</h2>
+            <p style="color:var(--text-mid); font-size:0.88rem;">Simpan kode booking untuk konfirmasi saat tiba di lapangan.</p>
+            <div class="booking-code">
+                <div class="code-label">Kode Booking</div>
+                <div class="code-value">BK-{{ booking.pk|stringformat:"04d" }}</div>
+            </div>
+            <div class="detail-rows">
+                <div class="detail-row"><span class="key">Nama</span><span class="val">{{ booking.customer_name }}</span></div>
+                <div class="detail-row"><span class="key">Lapangan</span><span class="val">{{ booking.field.name }}</span></div>
+                <div class="detail-row"><span class="key">Tanggal</span><span class="val">{{ booking.booking_date|date:"D, d F Y" }}</span></div>
+                <div class="detail-row"><span class="key">Jam</span><span class="val">{{ booking.start_time|time:"H:i" }} - {{ booking.end_time|time:"H:i" }} WIB</span></div>
+                <div class="detail-row"><span class="key">Status</span><span class="val" style="color:#ffd54f;">Menunggu Konfirmasi</span></div>
+            </div>
+            <div class="total-row">
+                <span class="key">Total Pembayaran</span>
+                <span class="val">Rp {{ booking.total_price|floatformat:0 }}</span>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-dim); margin-top:20px; line-height:1.7;">
+                Tim kami akan menghubungi <strong style="color:var(--text-mid);">{{ booking.customer_phone }}</strong> untuk konfirmasi booking.
+            </p>
+            <div class="btn-row">
+                <a href="{% url 'booking_check' %}" class="btn btn-ghost">Cek Status</a>
+                <a href="{% url 'landing_page' %}" class="btn btn-primary">Kembali ke Beranda</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

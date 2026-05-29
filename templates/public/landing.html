@@ -1,0 +1,427 @@
+{% extends 'public/base.html' %}
+{% block title %}FutsalPro - Booking Lapangan Futsal Terbaik di Medan{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* HERO */
+    .hero {
+        min-height: 100vh;
+        display: flex; align-items: center;
+        position: relative; overflow: hidden;
+        padding: 80px 0 60px;
+    }
+    .hero-bg {
+        position: absolute; inset: 0;
+        background:
+            linear-gradient(135deg, rgba(8,13,8,0.95) 0%, rgba(8,13,8,0.7) 50%, rgba(8,13,8,0.92) 100%),
+            url('https://images.unsplash.com/photo-1575361204480-aadea25e6e68?w=1600&q=80') center/cover no-repeat;
+        z-index: 0;
+    }
+    .hero-bg::after {
+        content: '';
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse at 30% 50%, rgba(46,125,50,0.15) 0%, transparent 60%);
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 640px; }
+    .hero-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: rgba(198,255,0,0.08); border: 1px solid rgba(198,255,0,0.2);
+        color: var(--lime); padding: 7px 16px; border-radius: 50px;
+        font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+        margin-bottom: 28px; animation: fade-up 0.5s ease both;
+    }
+    .hero-badge .dot { width: 6px; height: 6px; background: var(--lime); border-radius: 50%; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .hero-title {
+        font-size: clamp(2.8rem, 5vw, 4.5rem); font-weight: 900;
+        line-height: 1.05; letter-spacing: -1.5px; margin-bottom: 24px;
+        animation: fade-up 0.5s 0.1s ease both;
+        color: var(--text-light);
+    }
+    .hero-title .accent { color: var(--lime); display: block; }
+    .hero-desc {
+        font-size: 1rem; color: var(--text-mid); line-height: 1.8;
+        margin-bottom: 36px; animation: fade-up 0.5s 0.2s ease both;
+        max-width: 480px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; animation: fade-up 0.5s 0.3s ease both; }
+    .hero-stats {
+        display: flex; gap: 40px; margin-top: 64px; flex-wrap: wrap;
+        animation: fade-up 0.5s 0.4s ease both;
+    }
+    .stat-item {}
+    .stat-num {
+        font-size: 2rem; font-weight: 900; color: var(--lime);
+        letter-spacing: -1px; line-height: 1;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; font-weight: 500; }
+
+    .hero-visual {
+        position: relative; z-index: 2;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .field-card-visual {
+        background: rgba(13, 20, 13, 0.85);
+        backdrop-filter: blur(24px);
+        border: 1px solid rgba(198,255,0,0.15);
+        border-radius: 20px;
+        padding: 28px;
+        width: 320px;
+        animation: fade-up 0.6s 0.3s ease both;
+    }
+    .fcv-header {
+        display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+    }
+    .fcv-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-mid); }
+    .live-badge {
+        display: flex; align-items: center; gap: 6px;
+        background: rgba(198,255,0,0.1); border: 1px solid rgba(198,255,0,0.2);
+        color: var(--lime); padding: 4px 10px; border-radius: 50px;
+        font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .live-dot { width: 5px; height: 5px; background: var(--lime); border-radius: 50%; animation: pulse 1s infinite; }
+    .field-slot {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 12px 14px; border-radius: 10px; margin-bottom: 8px;
+        background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+    }
+    .slot-name { font-size: 0.82rem; font-weight: 600; }
+    .slot-time { font-size: 0.75rem; color: var(--text-mid); margin-top: 2px; }
+    .slot-status {
+        font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+        padding: 4px 10px; border-radius: 6px;
+    }
+    .slot-available { background: rgba(198,255,0,0.1); color: var(--lime); }
+    .slot-booked { background: rgba(244,67,54,0.1); color: #e57373; }
+
+    @keyframes fade-up { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+    /* FEATURES */
+    .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .feature-card {
+        padding: 32px 28px;
+        transition: transform 0.25s, border-color 0.25s;
+        border: 1px solid var(--glass-border-soft);
+    }
+    .feature-card:hover { transform: translateY(-4px); border-color: rgba(198,255,0,0.2); }
+    .feature-icon {
+        width: 52px; height: 52px;
+        background: rgba(198,255,0,0.08); border: 1px solid rgba(198,255,0,0.15);
+        border-radius: 12px; display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem; color: var(--lime); margin-bottom: 20px;
+    }
+    .feature-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { color: var(--text-mid); font-size: 0.85rem; line-height: 1.7; }
+
+    /* FIELDS */
+    .fields-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 20px; }
+    .field-card { overflow: hidden; transition: transform 0.25s, border-color 0.25s; border: 1px solid var(--glass-border-soft); }
+    .field-card:hover { transform: translateY(-4px); border-color: rgba(198,255,0,0.2); }
+    .field-thumb {
+        height: 190px;
+        background: linear-gradient(135deg, #0d1f0d, #1a2e1a);
+        display: flex; align-items: center; justify-content: center;
+        position: relative; overflow: hidden;
+    }
+    .field-thumb img { width:100%; height:100%; object-fit:cover; }
+    .field-thumb-placeholder {
+        width: 64px; height: 64px;
+        background: rgba(198,255,0,0.06); border: 1px solid rgba(198,255,0,0.15);
+        border-radius: 16px; display: flex; align-items: center; justify-content: center;
+        font-size: 1.6rem; color: var(--lime);
+    }
+    .field-body { padding: 22px; }
+    .field-name { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .field-price { color: var(--lime); font-weight: 700; font-size: 1rem; margin-bottom: 14px; }
+    .field-meta { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .meta-tag {
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+        color: var(--text-mid); padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 500;
+    }
+    .badge-available {
+        background: rgba(198,255,0,0.08); border: 1px solid rgba(198,255,0,0.15);
+        color: var(--lime); padding: 4px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; display: inline-block;
+    }
+
+    /* TESTIMONIALS */
+    .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .testi-card { padding: 28px; border: 1px solid var(--glass-border-soft); }
+    .stars { color: var(--gold); margin-bottom: 16px; font-size: 0.85rem; letter-spacing: 2px; }
+    .testi-text { color: var(--text-mid); font-style: italic; line-height: 1.8; margin-bottom: 20px; font-size: 0.88rem; }
+    .testi-author { font-weight: 600; font-size: 0.85rem; color: var(--text-light); }
+    .testi-divider { width: 24px; height: 2px; background: var(--lime); margin-bottom: 16px; }
+
+    /* HOW IT WORKS */
+    .steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; position: relative; }
+    .steps::before {
+        content: ''; position: absolute;
+        top: 28px; left: calc(12.5% + 14px); right: calc(12.5% + 14px);
+        height: 1px; background: linear-gradient(90deg, var(--lime), transparent, var(--lime));
+        opacity: 0.2;
+    }
+    .step-item { text-align: center; position: relative; z-index: 1; }
+    .step-num {
+        width: 56px; height: 56px; border-radius: 14px;
+        background: rgba(198,255,0,0.08); border: 1px solid rgba(198,255,0,0.2);
+        color: var(--lime); font-size: 1.4rem; font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 18px;
+    }
+    .step-item h4 { font-size: 0.92rem; font-weight: 700; margin-bottom: 8px; }
+    .step-item p { font-size: 0.8rem; color: var(--text-mid); line-height: 1.6; }
+
+    /* CTA */
+    .cta-section {
+        background: rgba(15, 28, 15, 0.8);
+        border: 1px solid rgba(198,255,0,0.12);
+        border-radius: 20px; padding: 72px 48px; text-align: center;
+        position: relative; overflow: hidden;
+    }
+    .cta-section::before {
+        content: ''; position: absolute;
+        top: -100px; right: -100px;
+        width: 300px; height: 300px;
+        background: radial-gradient(circle, rgba(198,255,0,0.05) 0%, transparent 70%);
+    }
+    .cta-section h2 { font-size: 2.4rem; font-weight: 900; margin-bottom: 14px; letter-spacing: -1px; }
+    .cta-section h2 span { color: var(--lime); }
+    .cta-section p { color: var(--text-mid); margin-bottom: 36px; font-size: 0.95rem; }
+
+    @media (max-width: 768px) {
+        .features-grid, .testi-grid, .steps { grid-template-columns: 1fr; }
+        .hero-visual { display: none; }
+        .hero-title { font-size: 2.4rem; }
+        .hero-stats { gap: 24px; }
+        .cta-section { padding: 48px 24px; }
+        .cta-section h2 { font-size: 1.8rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container" style="display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; position:relative; z-index:2;">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <div class="dot"></div>
+                Lapangan Tersedia Sekarang
+            </div>
+            <h1 class="hero-title">
+                Booking
+                <span class="accent">Lapangan Futsal</span>
+                Lebih Mudah
+            </h1>
+            <p class="hero-desc">
+                Sistem booking real-time, konfirmasi instan, dan lapangan berkualitas. Fokus ke permainan, bukan administrasi.
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'booking_create' %}" class="btn btn-primary">
+                    <i class="fa-solid fa-calendar-plus"></i> Booking Sekarang
+                </a>
+                <a href="{% url 'field_list' %}" class="btn btn-ghost">
+                    <i class="fa-solid fa-table-tennis-paddle-ball"></i> Lihat Lapangan
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-num">{{ total_bookings }}+</div>
+                    <div class="stat-label">Booking Selesai</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">{{ fields.count }}</div>
+                    <div class="stat-label">Lapangan Aktif</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">4.9</div>
+                    <div class="stat-label">Rating Rata-rata</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="field-card-visual">
+                <div class="fcv-header">
+                    <div class="fcv-title">Status Lapangan</div>
+                    <div class="live-badge"><div class="live-dot"></div> Live</div>
+                </div>
+                {% for field in fields|slice:":3" %}
+                <div class="field-slot">
+                    <div>
+                        <div class="slot-name">{{ field.name }}</div>
+                        <div class="slot-time">Rp {{ field.price_per_hour|floatformat:0 }} / jam</div>
+                    </div>
+                    <div class="slot-status slot-available">Tersedia</div>
+                </div>
+                {% empty %}
+                <div class="field-slot">
+                    <div><div class="slot-name">Lapangan A</div></div>
+                    <div class="slot-status slot-available">Tersedia</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="border-top:1px solid var(--glass-border-soft);">
+    <div class="container">
+        <div style="text-align:center; margin-bottom:48px;">
+            <div class="section-label"><i class="fa-solid fa-bolt"></i> Keunggulan Kami</div>
+            <h2 class="section-title">Kenapa Pilih FutsalPro?</h2>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card glass-green">
+                <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+                <h3>Booking Real-Time</h3>
+                <p>Cek ketersediaan lapangan secara langsung dan konfirmasi dalam hitungan detik.</p>
+            </div>
+            <div class="feature-card glass-green">
+                <div class="feature-icon"><i class="fa-solid fa-shield"></i></div>
+                <h3>Kode Booking Unik</h3>
+                <p>Setiap transaksi mendapat kode unik untuk verifikasi dan tracking status booking.</p>
+            </div>
+            <div class="feature-card glass-green">
+                <div class="feature-icon"><i class="fa-solid fa-star"></i></div>
+                <h3>Lapangan Premium</h3>
+                <p>Rumput sintetis berkualitas, pencahayaan optimal, dan fasilitas pendukung lengkap.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FIELDS -->
+{% if fields %}
+<section class="section">
+    <div class="container">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:40px;">
+            <div>
+                <div class="section-label"><i class="fa-solid fa-table-cells"></i> Lapangan</div>
+                <h2 class="section-title" style="margin-bottom:0;">Pilih Lapangan Anda</h2>
+            </div>
+            <a href="{% url 'field_list' %}" class="btn btn-outline">Lihat Semua</a>
+        </div>
+        <div class="fields-grid">
+            {% for field in fields %}
+            <div class="field-card glass">
+                <div class="field-thumb">
+                    {% if field.image %}
+                    <img src="{{ field.image.url }}" alt="{{ field.name }}">
+                    {% else %}
+                    <div class="field-thumb-placeholder"><i class="fa-solid fa-futbol"></i></div>
+                    {% endif %}
+                </div>
+                <div class="field-body">
+                    <h3 class="field-name">{{ field.name }}</h3>
+                    <div class="badge-available">Tersedia</div>
+                    <div class="field-price">Rp {{ field.price_per_hour|floatformat:0 }} <span style="color:var(--text-dim); font-weight:400; font-size:0.82rem;">/ jam</span></div>
+                    <div class="field-meta">
+                        <span class="meta-tag"><i class="fa-solid fa-users"></i> {{ field.capacity }} orang</span>
+                    </div>
+                    <p style="color:var(--text-mid); font-size:0.82rem; margin-bottom:18px; line-height:1.6;">{{ field.description|truncatechars:80 }}</p>
+                    <a href="{% url 'booking_create' %}?field={{ field.pk }}" class="btn btn-primary" style="width:100%; justify-content:center;">
+                        Booking Lapangan Ini
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- HOW IT WORKS -->
+<section class="section" style="border-top:1px solid var(--glass-border-soft);">
+    <div class="container">
+        <div style="text-align:center; margin-bottom:56px;">
+            <div class="section-label"><i class="fa-solid fa-list-ol"></i> Cara Kerja</div>
+            <h2 class="section-title">4 Langkah Mudah</h2>
+        </div>
+        <div class="steps">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <h4>Pilih Lapangan</h4>
+                <p>Lihat semua lapangan yang tersedia dan pilih yang sesuai kebutuhan</p>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <h4>Isi Jadwal</h4>
+                <p>Tentukan tanggal dan jam bermain yang diinginkan</p>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <h4>Isi Data</h4>
+                <p>Masukkan nama, nomor HP, dan email untuk konfirmasi</p>
+            </div>
+            <div class="step-item">
+                <div class="step-num">4</div>
+                <h4>Dapat Kode</h4>
+                <p>Terima kode booking unik dan tunjukkan saat tiba di lapangan</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+{% if testimonials %}
+<section class="section">
+    <div class="container">
+        <div style="text-align:center; margin-bottom:48px;">
+            <div class="section-label"><i class="fa-solid fa-quote-left"></i> Testimoni</div>
+            <h2 class="section-title">Kata Mereka</h2>
+        </div>
+        <div class="testi-grid">
+            {% for testi in testimonials %}
+            <div class="testi-card glass">
+                <div class="testi-divider"></div>
+                <div class="stars">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= testi.rating %}&#9733;{% else %}&#9734;{% endif %}
+                    {% endfor %}
+                </div>
+                <p class="testi-text">"{{ testi.content }}"</p>
+                <div class="testi-author">{{ testi.customer_name }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- GALLERY -->
+{% if gallery %}
+<section class="section" style="border-top:1px solid var(--glass-border-soft);">
+    <div class="container">
+        <div style="text-align:center; margin-bottom:40px;">
+            <div class="section-label"><i class="fa-solid fa-images"></i> Galeri</div>
+            <h2 class="section-title">Suasana Venue</h2>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:16px;">
+            {% for item in gallery %}
+            <div style="height:200px; border-radius:14px; overflow:hidden; border:1px solid var(--glass-border-soft);">
+                <img src="{{ item.image.url }}" alt="{{ item.title }}" style="width:100%; height:100%; object-fit:cover; transition:transform 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA -->
+<section class="section">
+    <div class="container">
+        <div class="cta-section">
+            <h2>Siap <span>Main Futsal?</span></h2>
+            <p>Booking sekarang dan nikmati lapangan terbaik bersama tim kamu.</p>
+            <a href="{% url 'booking_create' %}" class="btn btn-primary" style="padding:14px 36px; font-size:0.95rem;">
+                <i class="fa-solid fa-calendar-check"></i> Booking Sekarang
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
